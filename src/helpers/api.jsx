@@ -81,9 +81,10 @@ query ${getOperationName("Get", entity)} {
 
 export function formatGQLString(str) {
   if (!str) return str;
+  // Backslashes first: the quote pass adds backslashes that must not be doubled.
   return str
-    .replace(/[\"]/g, '\\"')
     .replace(/[\\]/g, "\\\\")
+    .replace(/[\"]/g, '\\"')
     .replace(/[\/]/g, "\\/")
     .replace(/[\b]/g, "\\b")
     .replace(/[\f]/g, "\\f")
@@ -99,7 +100,7 @@ export function formatMutation(operationName, input, clientMutationLabel, client
       ${operationName}(
         input: {
           clientMutationId: "${clientMutationId}"
-          clientMutationLabel: "${clientMutationLabel}"
+          clientMutationLabel: "${formatGQLString(clientMutationLabel)}"
           ${!!clientMutationDetails ? `clientMutationDetails: ${JSON.stringify(clientMutationDetails)}` : ""}
           ${input.trim()}
         }
