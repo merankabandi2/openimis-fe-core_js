@@ -100,10 +100,7 @@ describe("formatGQLString", () => {
     expect(formatGQLString("a\rb")).toBe("a\\rb");
   });
 
-  // Currently fails: quotes are escaped before backslashes, so the backslash pass
-  // re-escapes the one just added. `a"b` becomes `a\\"b`, which terminates the
-  // GraphQL string literal early. Backslashes must be escaped first.
-  it.fails('escapes a double quote as \\" (currently produces \\\\")', () => {
+  it('escapes a double quote as \\"', () => {
     expect(formatGQLString('a"b')).toBe('a\\"b');
   });
 
@@ -128,6 +125,12 @@ describe("formatMutation", () => {
     const b = formatMutation("m", "x: 1", "l").clientMutationId;
 
     expect(a).not.toBe(b);
+  });
+
+  it("escapes the label so a quoted value keeps the payload valid", () => {
+    const { payload } = formatMutation("m", "x: 1", 'Validate plan "Nyota"');
+
+    expect(payload).toContain('clientMutationLabel: "Validate plan \\"Nyota\\""');
   });
 
   it("includes clientMutationDetails only when provided", () => {
